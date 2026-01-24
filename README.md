@@ -39,7 +39,7 @@ clippy/
 │       ├── shell.py
 │       ├── parsing.py
 │       ├── fs.py
-│       └── ai.py       # Gemini AI interface
+│       └── ai.py       # AI backend interface
 ├── pyproject.toml
 └── README.md
 ```
@@ -68,7 +68,7 @@ clippy explain "find / -perm -4000 2>/dev/null"
 - Deterministic parsing first
 - Shell-aware explanations
 - Security context
-- Gemini AI only if needed
+- AI backend only if needed
 
 ---
 
@@ -108,38 +108,6 @@ clippy gen reverse-shell bash
 
 ---
 
-## AI Integration (Azure AI Inference / GitHub Models)
-
-- Disabled by default (deterministic first)
-- Uses `GITHUB_TOKEN` environment variable
-- Powered by `microsoft/Phi-4` via GitHub Models
-
-### API Key
-
-**Linux / macOS**
-```bash
-export GITHUB_TOKEN="your_token_here"
-```
-
-**Windows (PowerShell)**
-```powershell
-$env:GITHUB_TOKEN="your_token_here"
-```
-
-### Configuration
-Requires `~/.config/clippy/config.yml` to explicitly enable AI.
-
-```yaml
-ai:
-  enabled: true
-```
-
-The file will be created automatically with `enabled: false` on first run.
-
-Authentication uses `GITHUB_TOKEN` in `.env` or environment variables.
-
----
-
 ## Configuration
 
 The configuration file is located at `~/.config/clippy/config.yml`. It is created automatically on first run.
@@ -160,6 +128,20 @@ knowledge:
 - **Disabled by default**: AI never runs unless `ai.enabled` is `true`.
 - **Silent Failure**: Network or API errors are suppressed by default to preserve CLI utility.
 - **Augmentation**: AI only runs when local confidence is below `confidence_threshold`.
+- **Backend**: Azure AI Inference via GitHub Models (microsoft/Phi-4)
+- **Authentication**: Requires `GITHUB_TOKEN` in `.env` or environment variables
+
+**Setting up authentication:**
+
+Linux / macOS:
+```bash
+export GITHUB_TOKEN="your_token_here"
+```
+
+Windows (PowerShell):
+```powershell
+$env:GITHUB_TOKEN="your_token_here"
+```
 
 ---
 
