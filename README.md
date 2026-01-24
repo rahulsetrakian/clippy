@@ -1,29 +1,27 @@
-# clippy 🖇️
+# clippy 📎
 
 > A Linux-first CLI assistant that actually helps you get shit done.
 
-**clippy** is a modular, terminal-native helper designed for Linux and security workflows.  
-It prioritizes **deterministic logic first** (parsing, heuristics, local knowledge) and uses **AI only to fill the gaps** when needed.
+**clippy** is a modular, terminal-native helper designed for Linux and security workflows. It prioritizes **deterministic logic first** (parsing, heuristics, local knowledge) and uses **AI only to fill the gaps** when needed.
 
-This is **not** a chatbot wrapper.  
-It is a real CLI tool that respects Unix philosophy.
+This is **not** a chatbot wrapper. It is a real CLI tool that respects Unix philosophy.
 
 ---
 
-## ✨ Philosophy
+## Philosophy
 
-- 🐧 **Linux-first**
-- 🧠 **Local logic > AI**
-- 🔌 **AI is optional**
-- 🧱 **Modular & extensible**
-- 📎 **Pipe / stdin / redirection friendly**
-- 🚫 No GUI, no fluff
+- **Linux-first**
+- **Local logic > AI**
+- **AI is optional and explicit**
+- **Modular & extensible**
+- **Pipe / stdin / redirection friendly**
+- **No GUI, no fluff**
 
 If it breaks shell workflows, it doesn’t belong here.
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```
 clippy/
@@ -32,7 +30,7 @@ clippy/
 │   ├── cli.py          # CLI entry point
 │   ├── config.py       # ~/.config/clippy/config.yml
 │   ├── core/           # Core subcommands
-│   │   ├── explain.py  # Explain commands
+│   │   ├── explain.py  # Explain commands (hybrid logic + AI)
 │   │   ├── why.py      # Diagnose errors
 │   │   ├── note.py     # Knowledge base / Obsidian
 │   │   ├── lab.py      # Automation / lab setup
@@ -40,14 +38,15 @@ clippy/
 │   └── utils/          # Shared helpers
 │       ├── shell.py
 │       ├── parsing.py
-│       └── fs.py
+│       ├── fs.py
+│       └── ai.py       # Gemini AI interface
 ├── pyproject.toml
 └── README.md
 ```
 
 ---
 
-## 🚀 Installation (Dev)
+## Installation (Development)
 
 ```bash
 git clone <repo>
@@ -55,11 +54,9 @@ cd clippy
 pip install -e .
 ```
 
-This installs `clippy` as a system-wide command.
-
 ---
 
-## 🧠 Commands (Planned & In-Progress)
+## Commands
 
 ### `clippy explain`
 Explain Linux commands and one-liners.
@@ -68,10 +65,10 @@ Explain Linux commands and one-liners.
 clippy explain "find / -perm -4000 2>/dev/null"
 ```
 
-- Breaks down flags
-- Explains intent
-- Highlights security context
-- Uses AI only if local parsing is insufficient
+- Deterministic parsing first
+- Shell-aware explanations
+- Security context
+- Gemini AI only if needed
 
 ---
 
@@ -82,14 +79,10 @@ Diagnose errors (pipe-aware).
 gcc test.c 2>&1 | clippy why
 ```
 
-- Matches common Linux errors
-- Suggests fixes
-- AI fallback for unknown cases
-
 ---
 
 ### `clippy note`
-Search and extend personal notes (Obsidian-friendly).
+Search and extend personal notes.
 
 ```bash
 clippy note suid
@@ -104,12 +97,10 @@ Automate lab environments.
 clippy lab malware
 ```
 
-Creates directories, launches tools, starts logging.
-
 ---
 
 ### `clippy gen`
-Generate payloads, snippets, and templates.
+Generate payloads and snippets.
 
 ```bash
 clippy gen reverse-shell bash
@@ -117,49 +108,60 @@ clippy gen reverse-shell bash
 
 ---
 
-## 🤖 AI Integration
+## AI Integration (Azure AI Inference / GitHub Models)
 
-AI is:
-- **Disabled by default**
-- **Configurable**
-- **Never required**
+- Disabled by default (deterministic first)
+- Uses `GITHUB_TOKEN` environment variable
+- Powered by `microsoft/Phi-4` via GitHub Models
 
-Config lives at:
+### API Key
 
+**Linux / macOS**
+```bash
+export GITHUB_TOKEN="your_token_here"
 ```
-~/.config/clippy/config.yml
+
+**Windows (PowerShell)**
+```powershell
+$env:GITHUB_TOKEN="your_token_here"
 ```
 
-Clippy always tries:
-1. Local heuristics
-2. Known patterns
-3. AI (only if enabled)
+### Configuration
+Requires `~/.config/clippy/config.yml` to explicitly enable AI.
+
+```yaml
+ai:
+  enabled: true
+```
+
+The file will be created automatically with `enabled: false` on first run.
+
+Authentication uses `GITHUB_TOKEN` in `.env` or environment variables.
 
 ---
 
-## 🛠️ Design Rules
+## Design Rules
 
-- Each subcommand must work **standalone**
+- Standalone subcommands
 - No hidden network calls
-- Clear exit codes
-- Scriptable output
-- Predictable behavior
+- Predictable output
+- Script-friendly
+- Safe failures
 
 ---
 
-## 📌 Status
+## Status
 
-🚧 **Early development**  
-The foundation is being built carefully to avoid tech debt.
-
----
-
-## 🧾 License
-
-MIT (for now)
+🚧 Early development
 
 ---
 
-## 🖇️ Why “clippy”?
+## License
+
+MIT
+
+---
+
+## Why “clippy”?
 
 Because this one is finally useful.

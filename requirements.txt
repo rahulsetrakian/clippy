@@ -1,0 +1,3 @@
+rich
+azure-ai-inference
+python-dotenv
