@@ -46,13 +46,49 @@ clippy/
 
 ---
 
-## Installation (Development)
+## Installation
+
+### Recommended (pipx)
 
 ```bash
-git clone <repo>
+pipx install clippy-cli
+```
+
+Ensure your PATH is set (required once):
+
+```bash
+pipx ensurepath
+source ~/.bashrc
+```
+
+This installs `clippy` as a global, isolated CLI command without affecting system Python.
+
+---
+
+### From GitHub (latest main)
+
+```bash
+pipx install git+https://github.com/rahulsetrakian/clippy.git
+```
+
+---
+
+### Development Install
+
+For contributors or local development:
+
+```bash
+git clone https://github.com/rahulsetrakian/clippy.git
 cd clippy
 pip install -e .
 ```
+
+---
+
+### Requirements
+
+* Python ≥ 3.8
+* `pipx` installed
 
 ---
 
