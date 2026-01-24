@@ -56,7 +56,13 @@ def load_config() -> dict:
     
     default_config = {
         "ai": {
-            "enabled": False
+            "enabled": False,
+            "backend": "azure",
+            "confidence_threshold": 0.6
+        },
+        "knowledge": {
+            "use_man_pages": True,
+            "user_knowledge_dir": str(config_dir / "knowledge")
         }
     }
     
@@ -68,32 +74,56 @@ def load_config() -> dict:
                 f.write("# Clippy Configuration\n")
                 f.write("ai:\n")
                 f.write("  enabled: false\n")
+                f.write("  backend: azure\n")
+                f.write("  confidence_threshold: 0.6\n")
+                f.write("knowledge:\n")
+                f.write("  use_man_pages: true\n")
+                f.write(f"  user_knowledge_dir: {default_config['knowledge']['user_knowledge_dir']}\n")
         except Exception:
-            # If we can't write, just return default
             return default_config
 
-    # Parse config (Simple manual parser to avoid adding PyYAML dependency)
+    # Parse config (Manual parser to avoid PyYAML dependency)
+    # Supports simple 2-level nested keys
     config = default_config.copy()
     try:
         with open(config_file, "r", encoding="utf-8") as f:
             lines = f.readlines()
             
-        in_ai_block = False
+        current_section = None
         for line in lines:
             line = line.rstrip()
             if not line or line.startswith("#"):
                 continue
-                
-            if line == "ai:":
-                in_ai_block = True
+            
+            stripped = line.strip()
+            
+            # Detect section headers (e.g. "ai:")
+            if line.endswith(":") and not line.startswith(" "):
+                current_section = line[:-1]
+                if current_section not in config:
+                    config[current_section] = {}
                 continue
+
+            # Detect key-values (e.g. "  enabled: true")
+            if current_section and ":" in stripped:
+                key, val = stripped.split(":", 1)
+                key = key.strip()
+                val = val.strip().lower()
                 
-            if in_ai_block and line.strip().startswith("enabled:"):
-                val_str = line.split(":", 1)[1].strip().lower()
-                config["ai"]["enabled"] = (val_str == "true")
+                # Parse types
+                if val == "true":
+                    parsed_val = True
+                elif val == "false":
+                    parsed_val = False
+                else:
+                    try:
+                        parsed_val = float(val) if "." in val else int(val)
+                    except ValueError:
+                        parsed_val = val # String fallback
+                
+                config[current_section][key] = parsed_val
                 
     except Exception:
-        # If parsing fails, use default (disabled)
         return default_config
         
     return config

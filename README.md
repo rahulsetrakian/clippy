@@ -140,19 +140,53 @@ Authentication uses `GITHUB_TOKEN` in `.env` or environment variables.
 
 ---
 
-## Design Rules
+## Configuration
 
-- Standalone subcommands
-- No hidden network calls
-- Predictable output
-- Script-friendly
-- Safe failures
+The configuration file is located at `~/.config/clippy/config.yml`. It is created automatically on first run.
+
+**Default Configuration (Safe & Explicit):**
+```yaml
+ai:
+  enabled: false
+  backend: azure
+  confidence_threshold: 0.6
+
+knowledge:
+  use_man_pages: true
+  user_knowledge_dir: ~/.config/clippy/knowledge
+```
+
+### AI Contract
+- **Disabled by default**: AI never runs unless `ai.enabled` is `true`.
+- **Silent Failure**: Network or API errors are suppressed by default to preserve CLI utility.
+- **Augmentation**: AI only runs when local confidence is below `confidence_threshold`.
+
+---
+
+## Knowledge Resolution Order
+
+Clippy resolves commands in the following strict order:
+
+1.  **Built-in Knowledge**: Static definitions (fastest, most trusted).
+2.  **User Knowledge**: Custom definitions in `~/.config/clippy/knowledge`.
+3.  **System Man Pages**: Standard Linux manual pages (read-only).
+4.  **AI (Optional)**: Only if enabled and confidence is low.
+
+---
+
+## Non-Goals
+
+- **No Auto-Learning**: Clippy does not "learn" from your usage to avoid drift.
+- **No Telemetry**: No usage data is sent anywhere.
+- **No Background Agents**: Clippy only runs when you type a command.
 
 ---
 
 ## Status
 
-🚧 Early development
+**Stable v1.0.0**
+
+This project adheres to Semantic Versioning.
 
 ---
 

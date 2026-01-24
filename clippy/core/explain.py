@@ -46,37 +46,61 @@ def explain(command: Optional[str] = None):
 
     # 3. AI Fallback Logic
     # Threshold setup. If confidence is low, try AI.
-    CONFIDENCE_THRESHOLD = 0.8
+    from clippy.config import load_config
+    config = load_config()
     
-    if confidence >= CONFIDENCE_THRESHOLD:
+    # Check if AI is enabled and confidence threshold
+    ai_config = config.get("ai", {})
+    ai_enabled = ai_config.get("enabled", False)
+    threshold = ai_config.get("confidence_threshold", 0.6)
+    
+    
+    if confidence >= threshold:
         console.print("[bold green]Deterministic Explanation:[/bold green]")
         console.print(Markdown(explanation))
     else:
-        # Try AI
-        console.print(f"[dim]Deterministic confidence low ({confidence}). Attempting AI explanation...[/dim]")
-        try:
-            # New centralized AI Client
-            from clippy.utils.ai import AIClient
-            from rich.live import Live
-            client = AIClient()
-            context = f"User is on {os.name} system."
-            
-            console.print("[bold purple]AI Explanation:[/bold purple]")
-            
-            stream = client.explain_command(command, context)
-            full_response = ""
-            
-            # Create a Live display for streaming markdown
-            with Live(Markdown(""), refresh_per_second=10, console=console) as live:
-                for chunk in stream:
-                    if chunk.choices and chunk.choices[0].delta.content:
-                        content = chunk.choices[0].delta.content
-                        full_response += content
-                        live.update(Markdown(full_response))
-                        
-        except Exception as e:
-            # Fallback to deterministic if AI fails
-            console.print(f"[yellow]AI Fallback unavailable: {e}[/yellow]")
+        # Proposed logic: If AI is enabled, try it. If it works, great. 
+        # If it fails or is disabled, show deterministic.
+        
+        ai_success = False
+        
+        if ai_enabled:
+            console.print(f"[dim]Deterministic confidence low ({confidence}). Attempting AI explanation...[/dim]")
+            try:
+                # New centralized AI Client
+                from clippy.utils.ai import AIClient
+                from rich.live import Live
+                client = AIClient() # Checks config internally too
+                context = f"User is on {os.name} system."
+                
+                console.print("[bold purple]AI Explanation:[/bold purple]")
+                
+                stream = client.explain_command(command, context)
+                full_response = ""
+                
+                # Create a Live display for streaming markdown
+                with Live(Markdown(""), refresh_per_second=10, console=console) as live:
+                    for chunk in stream:
+                        if chunk.choices and chunk.choices[0].delta.content:
+                            content = chunk.choices[0].delta.content
+                            full_response += content
+                            live.update(Markdown(full_response))
+                
+                ai_success = True
+                            
+            except Exception:
+                # Silent failure as per v1.0.0 requirement
+                # We will fall back to deterministic below
+                pass
+        
+        if not ai_success:
+            # Fallback to deterministic explanation
+            if ai_enabled:
+                # Only show this message if we actually tried AI and failed (or if we want to be explicit)
+                # Requirement: "AI failures must be silent by default"
+                # So we simply print the deterministic explanation without error text.
+                pass
+                
             console.print("[bold green]Deterministic Explanation (Best Effort):[/bold green]")
             console.print(Markdown(explanation))
 
