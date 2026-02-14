@@ -1,7 +1,7 @@
 [project]
-name = "clippy"
+name = "clippy-cli"
 version = "1.0.0"
-description = "A Linux-first CLI assistant"
+description = "Deterministic-first Linux CLI assistant with optional, gated AI augmentation."
 readme = "README.md"
 requires-python = ">=3.8"
 dependencies = [
