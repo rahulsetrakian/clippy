@@ -95,7 +95,6 @@ instance/
 .scrapy
 # Sphinx
 docs/_build/
-docs/
 
 # PyBuilder
 .pybuilder/

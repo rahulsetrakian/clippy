@@ -1,81 +1,35 @@
-# clippy 📎
+# Clippy 📎
 
-> A Linux-first CLI assistant that actually helps you get shit done.
+> **Your Local AI Assistant.**  
+> Powered by Ollama, Piper TTS, and ChromaDB.
 
-**clippy** is a modular, terminal-native helper designed for Linux and security workflows. It prioritizes **deterministic logic first** (parsing, heuristics, local knowledge) and uses **AI only to fill the gaps** when needed.
-
-This is **not** a chatbot wrapper. It is a real CLI tool that respects Unix philosophy.
-
----
-
-## Philosophy
-
-- **Linux-first**
-- **Local logic > AI**
-- **AI is optional and explicit**
-- **Modular & extensible**
-- **Pipe / stdin / redirection friendly**
-- **No GUI, no fluff**
-
-If it breaks shell workflows, it doesn’t belong here.
+**Clippy v2.0.0** is a complete reimbursement of the classic assistant, built for the local-first era. It stays in your terminal, remembers your context, and talks back (if you want it to).
 
 ---
 
-## Project Structure
+## ✨ Features
 
-```
-clippy/
-├── clippy/
-│   ├── __init__.py
-│   ├── cli.py          # CLI entry point
-│   ├── config.py       # ~/.config/clippy/config.yml
-│   ├── core/           # Core subcommands
-│   │   ├── explain.py  # Explain commands (hybrid logic + AI)
-│   │   ├── why.py      # Diagnose errors
-│   │   ├── note.py     # Knowledge base / Obsidian
-│   │   ├── lab.py      # Automation / lab setup
-│   │   └── gen.py      # Payload / snippet generators
-│   └── utils/          # Shared helpers
-│       ├── shell.py
-│       ├── parsing.py
-│       ├── fs.py
-│       └── ai.py       # AI backend interface
-├── pyproject.toml
-└── README.md
-```
+- **🧠 Local Intelligence**: Integrates with [Ollama](https://ollama.com/) (Llama 3, Mistral, etc.) for privacy-first AI.
+- **🗣️ Voice Mode**: Real-time voice interaction using **Piper TTS** (high-quality local speech) and **Faster-Whisper** (speech recognition).
+- **💾 Long-Term Memory**: Remembers facts and context across sessions using **ChromaDB**.
+- **🛠️ Tools**: Can list files, read content, and execute shell commands (with permission).
+- **⚙️ Configurable**: Dynamic configuration via CLI (`clippy config`).
 
 ---
 
-## Installation
+## 🚀 Installation
 
-### Recommended (pipx)
+### Prerequisites
+1.  **Python 3.11+**
+2.  **Ollama**: [Install Ollama](https://ollama.com/) and pull a model:
+    ```bash
+    ollama pull llama3.2:3b
+    ```
+3.  **Piper TTS** (Optional, for voice):
+    *   Download the [Piper binary](https://github.com/rhasspy/piper/releases).
+    *   Download a voice model (e.g., `amy.onnx`).
 
-```bash
-pipx install clippy-cli
-```
-
-Ensure your PATH is set (required once):
-
-```bash
-pipx ensurepath
-source ~/.bashrc
-```
-
-This installs `clippy` as a global, isolated CLI command without affecting system Python.
-
----
-
-### From GitHub (latest main)
-
-```bash
-pipx install git+https://github.com/rahulsetrakian/clippy.git
-```
-
----
-
-### Development Install
-
-For contributors or local development:
+### Install Clippy
 
 ```bash
 git clone https://github.com/rahulsetrakian/clippy.git
@@ -85,135 +39,63 @@ pip install -e .
 
 ---
 
-### Requirements
+## 💡 Usage
 
-* Python ≥ 3.8
-* `pipx` installed
+### First Run
+Run `clippy` for the first time to launch the setup wizard:
+```bash
+clippy
+```
 
----
+### 💬 Chat Mode
+Start a text-based session. Clippy remembers your previous conversations.
+```bash
+clippy chat
+```
+*Tip: Type `exit` to quit.*
 
-## Commands
+### 🎙️ Voice Daemon
+Run the background service for wake-word detection ("Hey Clippy") and voice interaction.
+```bash
+python -m clippy.daemon.service
+```
 
-### `clippy explain`
-Explain Linux commands and one-liners.
+### ⚙️ Configuration
+Manage settings on the fly:
 
 ```bash
-clippy explain "find / -perm -4000 2>/dev/null"
+# View all settings
+clippy config get
+
+# Change the model
+clippy config set model.name mistral
+
+# Enable/Disable Voice
+clippy config set voice.enabled true
 ```
 
-- Deterministic parsing first
-- Shell-aware explanations
-- Security context
-- AI backend only if needed
+### 🧠 Memory
+Clippy automatically learns from your conversations. You can also teach it explicitly:
+
+> **User**: "Remember that my API key is stored in .env.local"  
+> **Clippy**: "I've noted that your API key is in .env.local."
+
+Later:
+> **User**: "Where is my API key?"  
+> **Clippy**: "You mentioned it is stored in .env.local."
 
 ---
 
-### `clippy why`
-Diagnose errors (pipe-aware).
+## 🛠️ Project Structure
 
-```bash
-gcc test.c 2>&1 | clippy why
-```
-
----
-
-### `clippy note`
-Search and extend personal notes.
-
-```bash
-clippy note suid
-```
+- `src/clippy/core/`: Session, Context, Memory management.
+- `src/clippy/inference/`: LLM integration (Ollama).
+- `src/clippy/voice/`: STT (Whisper) and TTS (Piper).
+- `src/clippy/tools/`: System tools (Files, Shell).
+- `src/clippy/daemon/`: Background service runner.
 
 ---
 
-### `clippy lab`
-Automate lab environments.
-
-```bash
-clippy lab malware
-```
-
----
-
-### `clippy gen`
-Generate payloads and snippets.
-
-```bash
-clippy gen reverse-shell bash
-```
-
----
-
-## Configuration
-
-The configuration file is located at `~/.config/clippy/config.yml`. It is created automatically on first run.
-
-**Default Configuration (Safe & Explicit):**
-```yaml
-ai:
-  enabled: false
-  backend: azure
-  confidence_threshold: 0.6
-
-knowledge:
-  use_man_pages: true
-  user_knowledge_dir: ~/.config/clippy/knowledge
-```
-
-### AI Contract
-- **Disabled by default**: AI never runs unless `ai.enabled` is `true`.
-- **Silent Failure**: Network or API errors are suppressed by default to preserve CLI utility.
-- **Augmentation**: AI only runs when local confidence is below `confidence_threshold`.
-- **Backend**: Azure AI Inference via GitHub Models (microsoft/Phi-4)
-- **Authentication**: Requires `GITHUB_TOKEN` in `.env` or environment variables
-
-**Setting up authentication:**
-
-Linux / macOS:
-```bash
-export GITHUB_TOKEN="your_token_here"
-```
-
-Windows (PowerShell):
-```powershell
-$env:GITHUB_TOKEN="your_token_here"
-```
-
----
-
-## Knowledge Resolution Order
-
-Clippy resolves commands in the following strict order:
-
-1.  **Built-in Knowledge**: Static definitions (fastest, most trusted).
-2.  **User Knowledge**: Custom definitions in `~/.config/clippy/knowledge`.
-3.  **System Man Pages**: Standard Linux manual pages (read-only).
-4.  **AI (Optional)**: Only if enabled and confidence is low.
-
----
-
-## Non-Goals
-
-- **No Auto-Learning**: Clippy does not "learn" from your usage to avoid drift.
-- **No Telemetry**: No usage data is sent anywhere.
-- **No Background Agents**: Clippy only runs when you type a command.
-
----
-
-## Status
-
-**Stable v1.0.0**
-
-This project adheres to Semantic Versioning.
-
----
-
-## License
+## 📜 License
 
 MIT
-
----
-
-## Why “clippy”?
-
-Because this one is finally useful.

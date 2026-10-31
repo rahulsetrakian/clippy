@@ -1,21 +1,25 @@
 # Changelog
 
+## [2.0.0] - 2026-02-14
+
+### 💥 Breaking Changes
+- **Architecture Rewrite**: Transitioned from deterministic CLI tool to **AI-first Agent**.
+- **Backend**: Removed Azure AI; replaced with **Ollama** (local).
+- **Storage**: Added **ChromaDB** for vector memory.
+
+### ✨ Added
+- **Voice Stack**: Integrated `faster-whisper` (STT) and `piper-tts` (TTS).
+- **Daemon**: Introduced `clippy.daemon` for background wake-word listening.
+- **Memory**: Implemented `MemoryManager` for persistent fact storage.
+- **Tools**: Added `write_file`, `read_file`, `list_directory`, `remember`.
+- **Config CLI**: Added `clippy config set/get` for dynamic settings.
+- **Setup Wizard**: Interactive `clippy setup` for first-time users.
+
+### 🐛 Fixed
+- Improved context pruning logic.
+- Fixed session persistence issues with SQLite.
+
+---
+
 ## [1.0.0] - 2026-01-25
-
-### Summary
-First stable release. Focuses on stability, deterministic behavior, and explicit configuration contracts.
-
-### Added
-- **Configuration**: Explicit `~/.config/clippy/config.yml` schema.
-- **AI Contracts**: Strict gating for AI features; disabled by default.
-- **Knowledge Resolution**: Formalized resolution order (Built-in > User > Man > AI).
-
-### Changed
-- **Architecture**: Migrated to Azure AI Inference (GitHub Models) for backend.
-- **Error Handling**: AI failures are now silent by default to preserve CLI UX.
-- **CLI**: Standardized exit codes and non-interactive defaults.
-
-### Security
-- No hidden network calls.
-- No telemetry.
-- AI requires explicit opt-in via config.
+- Initial release (Legacy).

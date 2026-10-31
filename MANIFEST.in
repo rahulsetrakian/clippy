@@ -1,0 +1,2 @@
+recursive-include src/clippy/piper *
+recursive-include src/clippy/voice/models *

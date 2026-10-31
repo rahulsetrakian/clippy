@@ -1,19 +1,66 @@
 [project]
 name = "clippy-cli"
-version = "1.0.0"
-description = "Deterministic-first Linux CLI assistant with optional, gated AI augmentation."
+version = "2.0.0"
+description = "Local AI assistant powered by Ollama"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.11"
 dependencies = [
-    "rich",
-    "azure-ai-inference",
-    "python-dotenv",
-    "azure-core"
+    # Core
+    "click>=8.1.0",
+    "rich>=13.0.0",
+    "aiohttp>=3.9.0",
+    "asyncio>=3.4.3",
+    
+    # Config & Data
+    "tomli>=2.0.0",
+    "tomli-w>=1.0.0",
+    "pydantic>=2.0.0",
+    
+    # LLM
+    "ollama>=0.1.0",
+    
+    # Voice
+    "faster-whisper>=0.10.0",
+    "piper-tts>=1.2.0",
+    "openwakeword>=0.5.0",
+    "sounddevice>=0.4.6",
+    "soundfile>=0.12.1",
+    "numpy>=1.24.0",
+    
+    # Storage
+    "chromadb>=0.4.0",
+    "sentence-transformers>=2.3.0",
+    
+    # Utils
+    "python-dotenv>=1.0.0",
+    "ddgs>=1.3.0",
+    "psutil>=5.9.0",
+    "pycaw>=2.0.0",
+    "comtypes>=1.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-cov>=4.1.0",
+    "mypy>=1.5.0",
+    "ruff>=0.1.0",
+    "build>=1.0.0",
 ]
 
 [project.scripts]
-clippy = "clippy.cli:main"
+clippy = "clippy.cli.main:cli"
 
 [build-system]
 requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+clippy = ["piper/*.onnx", "piper/*.json", "piper/*.dll", "piper/*.exe", "piper/espeak-ng-data/**/*", "voice/models/*.onnx", "voice/models/*.tflite"]
